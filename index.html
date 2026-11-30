@@ -406,18 +406,18 @@
   </div>
 
   <!-- ================= PROJECTOR QR CODE MODAL ================= -->
-  <div id="qrModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center relative">
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center relative">
       <button type="button" onclick="closeQrModal()" class="absolute right-5 top-4 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       <p class="text-xs font-bold uppercase tracking-widest text-[#9d2235]">CityUHK Run Run Shaw Library</p>
-      <h3 class="text-xl font-bold text-slate-900 mt-1">Libratorium User Training</h3>
+      <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Libratorium User Training</h3>
       <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">
         請掃描 QR Code 簽到及提交意見 · Scan to Check-in &amp; Share Feedback
       </p>
-      <div id="qrcodeContainer" class="inline-flex items-center justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl min-w-[240px] min-h-[240px] shadow-inner"></div>
-      <div class="mt-4 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-        <input id="qrUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-slate-600 focus:outline-none px-1" />
-        <button type="button" onclick="copyShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+      <div id="qrcodeContainer" class="inline-flex items-center justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl min-w-[280px] min-h-[280px] shadow-inner"></div>
+      <div class="mt-5 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+        <input id="qrUrlInput" type="text" value="https://louisc258.github.io/lib-training-poll/" readonly class="flex-1 bg-transparent text-xs sm:text-sm font-mono text-slate-700 focus:outline-none px-1" />
+        <button type="button" onclick="copyShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
           複製 Copy
         </button>
       </div>
@@ -432,9 +432,12 @@
   <!-- ================= APPLICATION JAVASCRIPT ================= -->
   <script>
     // =========================================================================
-    // 1. FIREBASE 設定區 (已連接 cityu-gathering Realtime Database)
+    // 1. FIREBASE 及公開網址設定區 (已連接 cityu-gathering 及 GitHub Pages)
     // =========================================================================
     const DEFAULT_FIREBASE_DB_URL = "https://cityu-gathering-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    // 正式公開簽到網址 (無論本機或線上開啟，投射 QR Code 都會固定指向呢條網址)
+    const PUBLIC_SIGNIN_URL = "https://louisc258.github.io/lib-training-poll/";
 
     // 獨立資料庫節點名稱，與其他活動完全隔離
     const DB_NODE = "libratorium_training_20261130";
@@ -1052,26 +1055,26 @@
     function openQrModal() {
       const container = document.getElementById("qrcodeContainer");
       container.innerHTML = "";
-      const currentUrl = window.location.href.split("#")[0];
-      document.getElementById("qrUrlInput").value = currentUrl;
+      const targetUrl = PUBLIC_SIGNIN_URL;
+      document.getElementById("qrUrlInput").value = targetUrl;
 
       if (typeof QRCode !== "undefined") {
         new QRCode(container, {
-          text: currentUrl,
-          width: 230,
-          height: 230,
+          text: targetUrl,
+          width: 260,
+          height: 260,
           colorDark: "#0f172a",
           colorLight: "#ffffff",
           correctLevel: QRCode.CorrectLevel.H
         });
       } else {
         const fallbackImg = document.createElement("img");
-        fallbackImg.alt = "QR Code";
-        fallbackImg.width = 230;
-        fallbackImg.height = 230;
-        fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=230x230&data=" + encodeURIComponent(currentUrl);
+        fallbackImg.alt = "Libratorium Check-in QR Code";
+        fallbackImg.width = 260;
+        fallbackImg.height = 260;
+        fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(targetUrl);
         fallbackImg.onerror = function () {
-          this.src = "https://placehold.co/230x230/f8fafc/9d2235?text=QR+Code";
+          this.src = "https://placehold.co/260x260/f8fafc/9d2235?text=QR+Code";
         };
         container.appendChild(fallbackImg);
       }
@@ -1112,7 +1115,7 @@
         const manifest = {
           name: "CityUHK Run Run Shaw Library - Libratorium User Training",
           short_name: "Libratorium",
-          start_url: window.location.href.split("#")[0],
+          start_url: PUBLIC_SIGNIN_URL,
           display: "standalone",
           background_color: "#f8fafc",
           theme_color: "#9d2235",
