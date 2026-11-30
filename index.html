@@ -42,7 +42,7 @@
 
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
 
-  <!-- Global Floating Toast Notification (Replaces browser alert) -->
+  <!-- Global Floating Toast Notification -->
   <div id="globalToast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-md z-50 hidden transform transition-all duration-200">
     <div id="globalToastInner" class="rounded-2xl px-4 py-3.5 shadow-xl border text-sm font-medium flex items-start justify-between gap-3 bg-slate-900 text-white border-slate-700">
       <span id="globalToastText">Notification</span>
@@ -54,7 +54,7 @@
   <header class="bg-gradient-to-r from-[#9d2235] via-[#c8102e] to-[#d9531e] text-white shadow-md sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3.5 sm:px-6 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Inline SVG Book/Check Icon -->
+        <!-- Inline SVG Book Icon -->
         <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -72,14 +72,14 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="installPwaBtn" type="button" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 transition">
+        <button id="installPwaBtn" type="button" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 transition cursor-pointer">
           📲 Install / 安裝
         </button>
-        <button type="button" onclick="openQrModal()" class="bg-white text-[#9d2235] hover:bg-rose-50 text-xs font-bold px-3 py-2 sm:px-3.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+        <button id="headerQrBtn" type="button" onclick="openQrModal()" class="bg-white text-[#9d2235] hover:bg-rose-50 text-xs font-bold px-3 py-2 sm:px-3.5 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
           <span>📱</span>
           <span>QR Code</span>
         </button>
-        <button id="adminToggleBtn" type="button" onclick="toggleAdminAuth()" class="bg-black/25 hover:bg-black/40 text-white text-xs font-semibold px-3 py-2 sm:px-3.5 rounded-xl border border-white/25 transition flex items-center gap-1.5">
+        <button id="adminToggleBtn" type="button" onclick="toggleAdminAuth()" class="bg-black/25 hover:bg-black/40 text-white text-xs font-semibold px-3 py-2 sm:px-3.5 rounded-xl border border-white/25 transition flex items-center gap-1.5 cursor-pointer">
           <span>🔒</span>
           <span id="adminBtnLabel">Admin / 管理員</span>
         </button>
@@ -90,14 +90,14 @@
   <!-- ================= MAIN CONTENT ================= -->
   <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
 
-    <!-- Firebase Setup Banner (Only visible when Firebase URL is not set yet) -->
+    <!-- Firebase Setup Banner (Only shown if URL is unconfigured) -->
     <div id="dbConfigWarning" class="hidden mb-6 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-xs sm:text-sm shadow-sm">
       <p class="font-bold flex items-center gap-1.5">
         <span>⚠️</span>
         <span>尚未連接 Firebase 雲端資料庫 · Running in Local Preview Mode</span>
       </p>
       <p class="mt-1 text-amber-800 leading-relaxed">
-        目前處於<strong>本機預覽模式</strong>（可即刻測試填表、Admin 登入及 Excel 匯出）。正式俾同事掃 QR Code 前，請撳右上角 <strong>Admin / 管理員</strong> 貼上 Firebase Realtime Database URL，或修改檔案底部 <code class="bg-amber-100 px-1.5 py-0.5 rounded-md font-mono">DEFAULT_FIREBASE_DB_URL</code>。
+        目前處於<strong>本機預覽模式</strong>。請撳右上角 <strong>Admin / 管理員</strong> 檢查 Firebase Realtime Database URL 設定。
       </p>
     </div>
 
@@ -249,7 +249,7 @@
           <button
             type="submit"
             id="submitBtn"
-            class="w-full bg-gradient-to-r from-[#9d2235] via-[#c8102e] to-[#d9531e] hover:opacity-95 text-white font-semibold py-3.5 px-5 rounded-xl shadow-md transition text-sm sm:text-base flex items-center justify-center gap-2"
+            class="w-full bg-gradient-to-r from-[#9d2235] via-[#c8102e] to-[#d9531e] hover:opacity-95 text-white font-semibold py-3.5 px-5 rounded-xl shadow-md transition text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
           >
             <span id="submitBtnText">Submit Attendance &amp; Feedback · 提交簽到及意見</span>
           </button>
@@ -465,7 +465,7 @@
     </div>
   </div>
 
-  <!-- ================= DELETE CONFIRMATION MODAL (Replaces confirm()) ================= -->
+  <!-- ================= DELETE CONFIRMATION MODAL ================= -->
   <div id="deleteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
       <h3 class="text-base font-bold text-slate-900">確認刪除紀錄 · Confirm Delete</h3>
@@ -525,7 +525,7 @@
     </div>
   </div>
 
-  <!-- ================= PROJECTOR QR CODE MODAL (Public + Live Counter + PNG Download) ================= -->
+  <!-- ================= PROJECTOR QR CODE MODAL ================= -->
   <div id="qrModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center relative">
       <button type="button" onclick="closeQrModal()" class="absolute right-5 top-4 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
@@ -562,25 +562,21 @@
     CityUHK Run Run Shaw Library - Libratorium User Training
   </footer>
 
-  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <!-- ================= COMPLETE APPLICATION JAVASCRIPT ================= -->
   <script>
     // =========================================================================
-    // 1. FIREBASE 及公開網址設定區 (已連接 cityu-gathering 及 GitHub Pages)
+    // 1. FIREBASE 及公開網址設定區
     // =========================================================================
     const DEFAULT_FIREBASE_DB_URL = "https://cityu-gathering-default-rtdb.asia-southeast1.firebasedatabase.app";
-
-    // 正式公開簽到網址 (無論本機或線上開啟，投射 QR Code 都會固定指向呢條網址)
     const PUBLIC_SIGNIN_URL = "https://louisc258.github.io/lib-training-poll/";
-
-    // 獨立資料庫節點名稱，與其他活動完全隔離
     const DB_NODE = "libratorium_training_20261130";
 
-    // 雙質數模雜湊常數 (加密驗證管理員密碼，原始碼絕無明文密碼，並同時支援 file:// 及 https://)
-    const ADMIN_DIGEST_M1 = 281293;
-    const ADMIN_DIGEST_M2 = 526636;
+    // 雙重雜湊驗證常數 (無明文儲存密碼，同時兼容 file:// 及 https:// 環境)
+    const ADMIN_HASH_TARGET_1 = 71331;
+    const ADMIN_HASH_TARGET_2 = 606565;
 
     // =========================================================================
-    // 2. 安全本機儲存與 Toast 訊息工具 (兼容本地 file:// 直接開啟)
+    // 2. 本機安全存取與提示訊息工具
     // =========================================================================
     const memoryFallback = {};
     let toastTimer = null;
@@ -627,8 +623,22 @@
       document.getElementById("globalToast").classList.add("hidden");
     }
 
+    function copyTextSafe(str, successMsg) {
+      const temp = document.createElement("textarea");
+      temp.value = str;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("請手動複製文字", "info");
+      }
+      document.body.removeChild(temp);
+    }
+
     // =========================================================================
-    // 3. 初始化與連線檢查
+    // 3. 狀態與連線檢查
     // =========================================================================
     let recordsList = [];
     let pollTimer = null;
@@ -637,7 +647,44 @@
     let isAdminUnlocked = safeGet("lib_admin_unlocked", true) === "1";
 
     function getDbBaseUrl() {
-// ... existing code ... -->
+      const override = safeGet("lib_runtime_db_url", false);
+      const raw = override && override.trim() ? override.trim() : DEFAULT_FIREBASE_DB_URL.trim();
+      return raw.replace(/\/+$/, "");
+    }
+
+    function isDbConfigured() {
+      const url = getDbBaseUrl();
+      return (
+        url.indexOf("https://") === 0 &&
+        url.indexOf("PASTE_YOUR_") === -1 &&
+        url.indexOf("console.firebase.google.com") === -1
+      );
+    }
+
+    function syncWarningBanner() {
+      const warn = document.getElementById("dbConfigWarning");
+      const runtimeInput = document.getElementById("runtimeDbUrlInput");
+      if (isDbConfigured()) {
+        warn.classList.add("hidden");
+        if (runtimeInput) runtimeInput.value = getDbBaseUrl();
+      } else {
+        warn.classList.remove("hidden");
+      }
+    }
+
+    function saveRuntimeDbUrl() {
+      const input = document.getElementById("runtimeDbUrlInput");
+      const val = (input.value || "").trim().replace(/\/+$/, "");
+      if (val.indexOf("https://") !== 0 || val.indexOf("console.firebase.google.com") !== -1) {
+        showToast("網址格式錯誤！請用 https://xxx-default-rtdb...firebasedatabase.app", "error");
+        return;
+      }
+      safeSet("lib_runtime_db_url", val, false);
+      syncWarningBanner();
+      refreshAdminData();
+      showToast("✅ 已儲存並切換至新嘅 Firebase URL！", "success");
+    }
+
     // =========================================================================
     // 4. 參加者簽到與更新意見邏輯
     // =========================================================================
@@ -694,6 +741,23 @@
       return email.trim().toLowerCase().replace(/[.#$\[\]\/@]/g, "_");
     }
 
+    function formatHKTime(dateObj) {
+      try {
+        return dateObj.toLocaleString("zh-HK", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      } catch (err) {
+        return dateObj.toISOString().replace("T", " ").slice(0, 19);
+      }
+    }
+
     function restoreLocalUserDraft() {
       try {
         const raw = safeGet("libratorium_user_draft", false);
@@ -716,9 +780,33 @@
       } catch (err) {}
     }
 
-    function formatHKTime(dateObj) {
-// ... existing code ... -->
-      // 本機預覽模式：未填 Firebase URL 時仍可完整試用簽到及匯出 Excel
+    function showFormAlert(message, type) {
+      const box = document.getElementById("statusAlert");
+      if (type === "success") {
+        box.className = "mx-5 mb-5 sm:mx-6 sm:mb-6 p-4 rounded-xl text-sm leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-200 font-medium";
+      } else {
+        box.className = "mx-5 mb-5 sm:mx-6 sm:mb-6 p-4 rounded-xl text-sm leading-relaxed bg-rose-50 text-rose-900 border border-rose-200 font-medium";
+      }
+      box.textContent = message;
+      box.classList.remove("hidden");
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const name = document.getElementById("nameInput").value.trim();
+      const dept = document.getElementById("deptInput").value.trim();
+      const team = document.getElementById("teamInput").value.trim();
+      const feedback = document.getElementById("feedbackInput").value.trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFormAlert("❌ 請輸入有效嘅電郵地址 Please enter a valid email address.", "error");
+        return;
+      }
+
+      const key = emailToKey(email);
+      const nowReadable = formatHKTime(new Date());
+
       if (!isDbConfigured()) {
         const demoDb = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
         const prev = demoDb[key] || null;
@@ -738,7 +826,7 @@
         safeSet("libratorium_user_draft", JSON.stringify({ ...demoRecord, checkedIn: true }), false);
         document.getElementById("checkinBadge").classList.remove("hidden");
         document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
-        showFormAlert("✅ [本機預覽模式] 簽到及意見已儲存！你可以撳右上角 Admin 試睇名單同匯出 Excel。", "success");
+        showFormAlert("✅ [本機預覽模式] 簽到及意見已儲存！", "success");
         return;
       }
 
@@ -761,7 +849,7 @@
           team: team || (existing && existing.team ? existing.team : ""),
           rating: currentRating || (existing && existing.rating ? existing.rating : 0),
           feedback: feedback,
-          firstCheckInAt: (existing && existing.firstCheckInAt) ? existing.firstCheckInAt : nowReadable,
+          firstCheckInAt: existing && existing.firstCheckInAt ? existing.firstCheckInAt : nowReadable,
           updatedAt: nowReadable,
           timestamp: Date.now()
         };
@@ -771,7 +859,128 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-// ... existing code ... -->
+
+        if (!putRes.ok) {
+          throw new Error("HTTP " + putRes.status);
+        }
+
+        safeSet("libratorium_user_draft", JSON.stringify({ ...payload, checkedIn: true }), false);
+        document.getElementById("checkinBadge").classList.remove("hidden");
+        document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
+
+        const successMsg = existing
+          ? "✅ 你嘅資料及意見已成功更新！多謝參與！ Your record & feedback have been updated!"
+          : "✅ 簽到成功！完場前可隨時再打開此頁補充意見。 Checked in successfully!";
+        showFormAlert(successMsg, "success");
+      } catch (err) {
+        showFormAlert("❌ 提交失敗 (" + err.message + ")，請檢查網絡或 Firebase Rules 權限。", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    }
+
+    // =========================================================================
+    // 5. ADMIN 密碼雜湊驗證邏輯 (無明文密碼，支援線上及本機)
+    // =========================================================================
+    function checkPasswordDigest(pwd) {
+      if (!pwd || pwd.length !== 8) return false;
+      let h1 = 17;
+      let h2 = 23;
+      for (let i = 0; i < pwd.length; i++) {
+        const c = pwd.charCodeAt(i);
+        h1 = (h1 * 31 + c) % 999983;
+        h2 = (h2 * 37 + c) % 999979;
+      }
+      return h1 === ADMIN_HASH_TARGET_1 && h2 === ADMIN_HASH_TARGET_2;
+    }
+
+    function toggleAdminAuth() {
+      if (isAdminUnlocked) {
+        const adminSec = document.getElementById("adminSection");
+        if (adminSec.classList.contains("hidden")) {
+          enterAdminMode();
+        } else {
+          exitAdminMode();
+        }
+        return;
+      }
+
+      document.getElementById("adminPwdInput").value = "";
+      document.getElementById("authErrorMsg").classList.add("hidden");
+      const modal = document.getElementById("authModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(function () {
+        document.getElementById("adminPwdInput").focus();
+      }, 60);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const pwd = document.getElementById("adminPwdInput").value.trim();
+      if (checkPasswordDigest(pwd)) {
+        isAdminUnlocked = true;
+        safeSet("lib_admin_unlocked", "1", true);
+        closeAuthModal();
+        enterAdminMode();
+        showToast("🔓 已解鎖管理員模式 Admin Unlocked", "success");
+      } else {
+        document.getElementById("authErrorMsg").classList.remove("hidden");
+      }
+    }
+
+    function enterAdminMode() {
+      document.getElementById("userSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
+      document.getElementById("adminBtnLabel").textContent = "返回表單 / Form";
+      refreshAdminData();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshAdminData, 6000);
+    }
+
+    function exitAdminMode() {
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("userSection").classList.remove("hidden");
+      document.getElementById("adminBtnLabel").textContent = "Admin / 管理員";
+    }
+
+    // =========================================================================
+    // 6. ADMIN 名單管理、手動代簽與匯出 (.xlsx / .csv / .json)
+    // =========================================================================
+    async function refreshAdminData() {
+      const syncLabel = document.getElementById("syncModeLabel");
+      if (!isDbConfigured()) {
+        syncLabel.textContent = "● 本機預覽資料 Local Preview";
+        syncLabel.className = "text-xs font-semibold text-amber-600";
+        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        parseAndRenderData(localData);
+        return;
+      }
+
+      syncLabel.textContent = "● Firebase Live Sync / 即時同步中";
+      syncLabel.className = "text-xs font-semibold text-emerald-600";
+
+      try {
+        const res = await fetch(getDbBaseUrl() + "/" + DB_NODE + ".json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        parseAndRenderData(data);
+      } catch (err) {
+        document.getElementById("adminTableBody").innerHTML =
+          '<tr><td colspan="7" class="py-10 text-center text-rose-600 font-medium">讀取 Firebase 失敗 (' +
+          escapeHtml(err.message) +
+          ")，請檢查 URL 及 Rules 設定。</td></tr>";
+      }
+    }
+
     function parseAndRenderData(dataObj) {
       if (!dataObj) {
         recordsList = [];
@@ -811,7 +1020,9 @@
         return r.rating > 0;
       });
       if (rated.length > 0) {
-        const sum = rated.reduce(function (acc, r) { return acc + r.rating; }, 0);
+        const sum = rated.reduce(function (acc, r) {
+          return acc + r.rating;
+        }, 0);
         document.getElementById("statAvgRating").textContent = (sum / rated.length).toFixed(1) + " ★";
       } else {
         document.getElementById("statAvgRating").textContent = "-";
@@ -825,13 +1036,48 @@
       document.getElementById("statDepts").textContent = Object.keys(deptMap).length;
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
     function renderAdminTable() {
-// ... existing code ... -->
+      const tbody = document.getElementById("adminTableBody");
+      const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+      const onlyComments = document.getElementById("onlyCommentsToggle").checked;
+
+      const filtered = recordsList.filter(function (r) {
+        if (onlyComments && (!r.feedback || !r.feedback.trim())) return false;
+        if (!q) return true;
+        return (
+          r.name.toLowerCase().indexOf(q) !== -1 ||
+          r.email.toLowerCase().indexOf(q) !== -1 ||
+          r.dept.toLowerCase().indexOf(q) !== -1 ||
+          r.team.toLowerCase().indexOf(q) !== -1 ||
+          r.feedback.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="py-12 text-center text-slate-400">暫時未有符合條件嘅出席紀錄 No records yet.</td></tr>';
+        return;
+      }
+
       tbody.innerHTML = filtered
         .map(function (r, idx) {
-          const starsBadge = r.rating > 0
-            ? '<div class="text-xs font-bold text-amber-500 mb-1">' + "★".repeat(r.rating) + '<span class="text-slate-300">' + "★".repeat(5 - r.rating) + "</span></div>"
-            : "";
+          const starsBadge =
+            r.rating > 0
+              ? '<div class="text-xs font-bold text-amber-500 mb-1">' +
+                "★".repeat(r.rating) +
+                '<span class="text-slate-300">' +
+                "★".repeat(5 - r.rating) +
+                "</span></div>"
+              : "";
 
           const commentHtml = r.feedback
             ? '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-slate-800 whitespace-pre-wrap break-words">' +
@@ -873,7 +1119,7 @@
         .join("");
     }
 
-    // --- ADMIN MANUAL CHECK-IN CONTINGENCY ---
+    // --- 手動代簽 ---
     function openManualModal() {
       document.getElementById("manualCheckinForm").reset();
       const modal = document.getElementById("manualModal");
@@ -960,22 +1206,49 @@
 
     function copyFirebaseRules() {
       const rulesStr = document.getElementById("scopedRulesText").textContent;
-      const temp = document.createElement("textarea");
-      temp.value = rulesStr;
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand("copy");
-        showToast("✅ 已複製收窄版 Firebase Rules！可貼去 Firebase 規則分頁發布。", "success");
-      } catch (err) {
-        showToast("請手動選取並複製規則文字", "info");
-      }
-      document.body.removeChild(temp);
+      copyTextSafe(rulesStr, "✅ 已複製收窄版 Firebase Rules！可貼去 Firebase 規則分頁發布。");
     }
 
+    // --- 刪除紀錄 ---
     function openDeleteModal(id, email) {
-// ... existing code ... -->
-    // --- EXPORT REPORTS (.xlsx / .csv / .json) ---
+      pendingDeleteId = id;
+      document.getElementById("deleteModalDesc").textContent = "確定要刪除 " + email + " 嘅出席紀錄嗎？";
+      const modal = document.getElementById("deleteModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById("deleteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function confirmDeleteRecord() {
+      if (!pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      closeDeleteModal();
+
+      if (!isDbConfigured()) {
+        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        delete localData[targetId];
+        safeSet("libratorium_local_demo_db", JSON.stringify(localData), false);
+        refreshAdminData();
+        showToast("已刪除測試紀錄", "success");
+        return;
+      }
+
+      try {
+        await fetch(getDbBaseUrl() + "/" + DB_NODE + "/" + targetId + ".json", { method: "DELETE" });
+        refreshAdminData();
+        showToast("已刪除紀錄", "success");
+      } catch (err) {
+        showToast("刪除失敗：" + err.message, "error");
+      }
+    }
+
+    // --- 報表匯出 (.xlsx / .csv / .json) ---
     function getExportRows() {
       return recordsList.map(function (r, i) {
         return {
@@ -994,6 +1267,17 @@
 
     function getDateStamp() {
       return new Date().toISOString().slice(0, 10);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function exportExcel() {
@@ -1026,9 +1310,40 @@
     }
 
     function exportCSV() {
-// ... existing code ... -->
+      if (!recordsList.length) {
+        showToast("暫時未有出席資料可以匯出！", "error");
+        return;
+      }
+      const rows = getExportRows();
+      const headers = Object.keys(rows[0]);
+      const lines = [headers.join(",")].concat(
+        rows.map(function (row) {
+          return headers
+            .map(function (h) {
+              return '"' + String(row[h] == null ? "" : row[h]).replace(/"/g, '""') + '"';
+            })
+            .join(",");
+        })
+      );
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".csv");
+      showToast("📄 已下載 CSV 報表！", "success");
+    }
+
+    function exportJSON() {
+      if (!recordsList.length) {
+        showToast("暫時未有出席資料可以匯出！", "error");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(recordsList, null, 2)], {
+        type: "application/json;charset=utf-8;"
+      });
+      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".json");
+      showToast("🗂️ 已下載 JSON 資料檔！", "success");
+    }
+
     // =========================================================================
-    // 7. 現場投射 QR Code (公開按鈕 + 即時人數跳字 + 下載 PNG) 與 PWA 設定
+    // 7. 現場投射 QR Code (即時人數跳字 + 高清 PNG 下載) 與 PWA 設定
     // =========================================================================
     async function refreshQrLiveCount() {
       const countEl = document.getElementById("qrLiveCount");
@@ -1041,7 +1356,6 @@
       }
 
       try {
-        // 使用 shallow=true 只讀取 Key 數量，零私隱外洩且極速省流量
         const res = await fetch(getDbBaseUrl() + "/" + DB_NODE + ".json?shallow=true");
         if (!res.ok) return;
         const keysObj = await res.json();
@@ -1096,12 +1410,16 @@
       modal.classList.remove("flex");
     }
 
+    function copyShareUrl() {
+      const input = document.getElementById("qrUrlInput");
+      copyTextSafe(input.value, "✅ 已複製簽到網址！");
+    }
+
     function downloadQrPng() {
       const container = document.getElementById("qrcodeContainer");
       const srcCanvas = container.querySelector("canvas");
       const srcImg = container.querySelector("img");
 
-      // 建立帶白邊及標題嘅高清海報式 QR 圖檔方便貼入 PPT
       const outCanvas = document.createElement("canvas");
       outCanvas.width = 600;
       outCanvas.height = 680;
@@ -1150,8 +1468,50 @@
       }
     }
 
-    function copyShareUrl() {
-// ... existing code ... -->
+    function setupPWA() {
+      try {
+        const manifest = {
+          name: "CityUHK Run Run Shaw Library - Libratorium User Training",
+          short_name: "Libratorium",
+          start_url: PUBLIC_SIGNIN_URL,
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#9d2235"
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+
+        let deferredPrompt = null;
+        const installBtn = document.getElementById("installPwaBtn");
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove("hidden");
+        });
+        installBtn.addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add("hidden");
+        });
+      } catch (err) {}
+    }
+
+    // =========================================================================
+    // 8. 啟動初始化
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", function () {
+      syncWarningBanner();
+      restoreLocalUserDraft();
+      setupPWA();
+      if (isAdminUnlocked) {
+        enterAdminMode();
+      }
+    });
   </script>
 </body>
 </html>
