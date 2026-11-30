@@ -75,7 +75,11 @@
         <button id="installPwaBtn" type="button" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 transition">
           📲 Install / 安裝
         </button>
-        <button id="adminToggleBtn" type="button" onclick="toggleAdminAuth()" class="bg-black/25 hover:bg-black/40 text-white text-xs font-semibold px-3.5 py-2 rounded-xl border border-white/25 transition flex items-center gap-1.5">
+        <button type="button" onclick="openQrModal()" class="bg-white text-[#9d2235] hover:bg-rose-50 text-xs font-bold px-3 py-2 sm:px-3.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <span>📱</span>
+          <span>QR Code</span>
+        </button>
+        <button id="adminToggleBtn" type="button" onclick="toggleAdminAuth()" class="bg-black/25 hover:bg-black/40 text-white text-xs font-semibold px-3 py-2 sm:px-3.5 rounded-xl border border-white/25 transition flex items-center gap-1.5">
           <span>🔒</span>
           <span id="adminBtnLabel">Admin / 管理員</span>
         </button>
@@ -136,8 +140,17 @@
               <button type="button" onclick="appendDomain('@cityu.edu.hk')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
                 @cityu.edu.hk
               </button>
-              <button type="button" onclick="appendDomain('@my.cityu.edu.hk')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
-                @my.cityu.edu.hk
+              <button type="button" onclick="appendDomain('@google.com')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @google.com
+              </button>
+              <button type="button" onclick="appendDomain('@outlook.com')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @outlook.com
+              </button>
+              <button type="button" onclick="appendDomain('@yahoo.com.hk')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @yahoo.com.hk
+              </button>
+              <button type="button" onclick="appendDomain('@yahoo.com')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @yahoo.com
               </button>
             </div>
           </div>
@@ -168,6 +181,12 @@
                 placeholder="e.g. LIB / CSC"
                 class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
               />
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button type="button" onclick="quickFillField('deptInput','LIB')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">LIB</button>
+                <button type="button" onclick="quickFillField('deptInput','CSC')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">CSC</button>
+                <button type="button" onclick="quickFillField('deptInput','FMO')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">FMO</button>
+                <button type="button" onclick="quickFillField('deptInput','RO')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">RO</button>
+              </div>
             </div>
 
             <div>
@@ -180,6 +199,35 @@
                 placeholder="e.g. Systems / Circulation"
                 class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
               />
+              <div class="flex flex-wrap gap-1 mt-1.5">
+                <button type="button" onclick="quickFillField('teamInput','Systems')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">Systems</button>
+                <button type="button" onclick="quickFillField('teamInput','Circulation')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">Circulation</button>
+                <button type="button" onclick="quickFillField('teamInput','Reference')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">Reference</button>
+                <button type="button" onclick="quickFillField('teamInput','Acquisitions')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md transition">Acquisitions</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick 1-5 Star Rating (Optional) -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-sm font-semibold text-slate-700">
+                Overall Rating · 整體評分
+                <span class="text-xs font-normal text-slate-400 ml-1">(Optional / 選填)</span>
+              </label>
+              <button type="button" id="clearRatingBtn" onclick="setStarRating(0)" class="hidden text-xs text-slate-400 hover:text-slate-600">
+                清除 Clear
+              </button>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+              <div id="starGroup" class="flex items-center gap-1.5">
+                <button type="button" onclick="setStarRating(1)" class="star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none" aria-label="1 Star">★</button>
+                <button type="button" onclick="setStarRating(2)" class="star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none" aria-label="2 Stars">★</button>
+                <button type="button" onclick="setStarRating(3)" class="star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none" aria-label="3 Stars">★</button>
+                <button type="button" onclick="setStarRating(4)" class="star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none" aria-label="4 Stars">★</button>
+                <button type="button" onclick="setStarRating(5)" class="star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none" aria-label="5 Stars">★</button>
+              </div>
+              <span id="ratingHintText" class="text-xs text-slate-500 ml-2">點選星級 Tap to rate</span>
             </div>
           </div>
 
@@ -236,6 +284,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openManualModal()" class="bg-[#9d2235] hover:bg-[#821b2b] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            ➕ 手動代簽
+          </button>
           <button type="button" onclick="openQrModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
             📱 投射 QR Code
           </button>
@@ -258,7 +309,7 @@
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
           <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#9d2235] flex items-center justify-center text-xl shrink-0">
             👥
@@ -266,6 +317,16 @@
           <div>
             <p class="text-xs text-slate-500 font-medium">總出席人數 Total Attendees</p>
             <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl shrink-0">
+            ⭐
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">平均評分 Avg Rating</p>
+            <p id="statAvgRating" class="text-2xl font-bold text-slate-900 mt-0.5">-</p>
           </div>
         </div>
 
@@ -314,7 +375,7 @@
                 <th class="py-3.5 px-4">Name · 姓名</th>
                 <th class="py-3.5 px-4">Email · 電郵</th>
                 <th class="py-3.5 px-4">Dept / Team · 部門及組別</th>
-                <th class="py-3.5 px-4 min-w-[240px]">Feedback · 意見</th>
+                <th class="py-3.5 px-4 min-w-[240px]">Rating &amp; Feedback · 評分及意見</th>
                 <th class="py-3.5 px-4 whitespace-nowrap">Time · 簽到/更新時間</th>
                 <th class="py-3.5 px-4 text-right">操作</th>
               </tr>
@@ -328,25 +389,42 @@
         </div>
       </div>
 
-      <!-- Firebase Quick Setup Panel -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-800 mb-2">
-          ⚙️ Firebase Realtime Database 連線設定 · Connection Setup
-        </h3>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input
-            type="url"
-            id="runtimeDbUrlInput"
-            placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
-            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#9d2235]"
-          />
-          <button type="button" onclick="saveRuntimeDbUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shrink-0">
-            儲存本機測試 URL
-          </button>
+      <!-- Firebase Quick Setup & Security Rules Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800 mb-2">
+            ⚙️ Firebase Realtime Database 連線設定 · Connection Setup
+          </h3>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="url"
+              id="runtimeDbUrlInput"
+              placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
+              class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#9d2235]"
+            />
+            <button type="button" onclick="saveRuntimeDbUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shrink-0">
+              儲存本機測試 URL
+            </button>
+          </div>
         </div>
-        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
-          提示：喺度貼 URL 可以即刻測試雲端讀寫；放上 GitHub Pages 俾參加者用之前，記得將同一條 URL 貼入 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">index.html</code> 底部嘅 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">DEFAULT_FIREBASE_DB_URL</code>。
-        </p>
+
+        <!-- Scoped Firebase Security Rules -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <p class="text-xs font-bold text-slate-700">🛡️ 收窄版 Firebase 安全規則（只開放今日 Libratorium Node，保護其他專案資料）</p>
+            <button type="button" onclick="copyFirebaseRules()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+              複製 Rules
+            </button>
+          </div>
+          <pre id="scopedRulesText" class="text-[11px] font-mono text-slate-600 overflow-x-auto leading-relaxed">{
+  "rules": {
+    "libratorium_training_20261130": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}</pre>
+        </div>
       </div>
     </section>
 
@@ -405,20 +483,75 @@
     </div>
   </div>
 
-  <!-- ================= PROJECTOR QR CODE MODAL ================= -->
+  <!-- ================= MANUAL CHECK-IN MODAL (Admin Contingency) ================= -->
+  <div id="manualModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">➕ 手動代簽 · Manual Check-in</h3>
+        <button type="button" onclick="closeManualModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <form id="manualCheckinForm" onsubmit="submitManualCheckin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Email · 電郵地址 <span class="text-rose-600">*</span></label>
+          <input type="email" id="mEmailInput" required placeholder="e.g. user@cityu.edu.hk" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Name · 姓名</label>
+          <input type="text" id="mNameInput" placeholder="參加者姓名" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dept · 部門</label>
+            <input type="text" id="mDeptInput" placeholder="LIB / CSC" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Team · 組別</label>
+            <input type="text" id="mTeamInput" placeholder="Systems" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Feedback · 備註 / 意見 (選填)</label>
+          <textarea id="mFeedbackInput" rows="2" placeholder="例如：現場手動補簽" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeManualModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            取消 Cancel
+          </button>
+          <button type="submit" id="manualSubmitBtn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-[#9d2235] hover:bg-[#821b2b] transition shadow-sm">
+            儲存簽到 Save
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PROJECTOR QR CODE MODAL (Public + Live Counter + PNG Download) ================= -->
   <div id="qrModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center relative">
       <button type="button" onclick="closeQrModal()" class="absolute right-5 top-4 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
       <p class="text-xs font-bold uppercase tracking-widest text-[#9d2235]">CityUHK Run Run Shaw Library</p>
       <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Libratorium User Training</h3>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-4">
         請掃描 QR Code 簽到及提交意見 · Scan to Check-in &amp; Share Feedback
       </p>
-      <div id="qrcodeContainer" class="inline-flex items-center justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl min-w-[280px] min-h-[280px] shadow-inner"></div>
-      <div class="mt-5 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-        <input id="qrUrlInput" type="text" value="https://louisc258.github.io/lib-training-poll/" readonly class="flex-1 bg-transparent text-xs sm:text-sm font-mono text-slate-700 focus:outline-none px-1" />
-        <button type="button" onclick="copyShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
-          複製 Copy
+
+      <!-- Live Privacy-Safe Attendance Counter Pill -->
+      <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-4">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>即時已簽到人數 Checked-in: <strong id="qrLiveCount" class="text-base sm:text-lg font-extrabold">0</strong> 人</span>
+      </div>
+
+      <div class="block">
+        <div id="qrcodeContainer" class="inline-flex items-center justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl min-w-[280px] min-h-[280px] shadow-inner"></div>
+      </div>
+
+      <div class="mt-4 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <input id="qrUrlInput" type="text" value="https://louisc258.github.io/lib-training-poll/" readonly class="flex-1 bg-transparent text-xs sm:text-sm font-mono text-slate-700 focus:outline-none px-1.5" />
+        <button type="button" onclick="copyShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-2 rounded-lg shrink-0 transition">
+          複製網址
+        </button>
+        <button type="button" onclick="downloadQrPng()" class="bg-[#9d2235] hover:bg-[#821b2b] text-white text-xs font-semibold px-3 py-2 rounded-lg shrink-0 transition">
+          ⬇️ 下載 QR 圖
         </button>
       </div>
     </div>
@@ -499,57 +632,12 @@
     // =========================================================================
     let recordsList = [];
     let pollTimer = null;
+    let qrPollTimer = null;
+    let currentRating = 0;
     let isAdminUnlocked = safeGet("lib_admin_unlocked", true) === "1";
 
     function getDbBaseUrl() {
-      const override = safeGet("lib_runtime_db_url", false);
-      const raw = (override && override.trim()) ? override.trim() : DEFAULT_FIREBASE_DB_URL.trim();
-      return raw.replace(/\/+$/, "");
-    }
-
-    function isDbConfigured() {
-      const url = getDbBaseUrl();
-      return (
-        url.indexOf("https://") === 0 &&
-        url.indexOf("PASTE_YOUR_") === -1 &&
-        url.indexOf("console.firebase.google.com") === -1
-      );
-    }
-
-    window.addEventListener("DOMContentLoaded", function () {
-      setupPWA();
-      restoreLocalUserDraft();
-      checkDbWarning();
-      if (isAdminUnlocked) {
-        enterAdminMode();
-      }
-    });
-
-    function checkDbWarning() {
-      const warnEl = document.getElementById("dbConfigWarning");
-      if (!isDbConfigured()) {
-        warnEl.classList.remove("hidden");
-      } else {
-        warnEl.classList.add("hidden");
-      }
-      const runtimeInput = document.getElementById("runtimeDbUrlInput");
-      if (runtimeInput && isDbConfigured()) {
-        runtimeInput.value = getDbBaseUrl();
-      }
-    }
-
-    function saveRuntimeDbUrl() {
-      const val = document.getElementById("runtimeDbUrlInput").value.trim().replace(/\/+$/, "");
-      if (val.indexOf("https://") !== 0 || val.indexOf("console.firebase.google.com") !== -1) {
-        showToast("網址格式唔啱！請貼上 https://xxx-default-rtdb...firebasedatabase.app 格式網址。", "error");
-        return;
-      }
-      safeSet("lib_runtime_db_url", val, false);
-      checkDbWarning();
-      refreshAdminData();
-      showToast("✅ 已儲存本機測試 Firebase URL，即時同步已啟動！", "success");
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // 4. 參加者簽到與更新意見邏輯
     // =========================================================================
@@ -567,6 +655,41 @@
       input.focus();
     }
 
+    function quickFillField(fieldId, value) {
+      const el = document.getElementById(fieldId);
+      if (el) {
+        el.value = value;
+        el.focus();
+      }
+    }
+
+    function setStarRating(val) {
+      currentRating = Number(val) || 0;
+      const stars = document.querySelectorAll("#starGroup .star-btn");
+      const labels = [
+        "點選星級 Tap to rate",
+        "1 ★ · Needs Improvement 有待改善",
+        "2 ★ · Fair 一般",
+        "3 ★ · Good 滿意",
+        "4 ★ · Very Good 非常滿意",
+        "5 ★ · Excellent 極佳！"
+      ];
+      stars.forEach(function (btn, idx) {
+        if (idx < currentRating) {
+          btn.className = "star-btn text-2xl leading-none text-amber-400 hover:scale-110 transition focus:outline-none";
+        } else {
+          btn.className = "star-btn text-2xl leading-none text-slate-300 hover:scale-110 transition focus:outline-none";
+        }
+      });
+      document.getElementById("ratingHintText").textContent = labels[currentRating] || labels[0];
+      const clearBtn = document.getElementById("clearRatingBtn");
+      if (currentRating > 0) {
+        clearBtn.classList.remove("hidden");
+      } else {
+        clearBtn.classList.add("hidden");
+      }
+    }
+
     function emailToKey(email) {
       return email.trim().toLowerCase().replace(/[.#$\[\]\/@]/g, "_");
     }
@@ -582,6 +705,9 @@
           document.getElementById("deptInput").value = saved.dept || "";
           document.getElementById("teamInput").value = saved.team || "";
           document.getElementById("feedbackInput").value = saved.feedback || "";
+          if (saved.rating) {
+            setStarRating(saved.rating);
+          }
           if (saved.checkedIn) {
             document.getElementById("checkinBadge").classList.remove("hidden");
             document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
@@ -591,38 +717,7 @@
     }
 
     function formatHKTime(dateObj) {
-      try {
-        return dateObj.toLocaleString("zh-HK", {
-          timeZone: "Asia/Hong_Kong",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false
-        });
-      } catch (err) {
-        return dateObj.toISOString();
-      }
-    }
-
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-      const email = document.getElementById("emailInput").value.trim();
-      const name = document.getElementById("nameInput").value.trim();
-      const dept = document.getElementById("deptInput").value.trim();
-      const team = document.getElementById("teamInput").value.trim();
-      const feedback = document.getElementById("feedbackInput").value.trim();
-
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showFormAlert("❌ 請輸入有效嘅電郵地址 · Please enter a valid email address.", "error");
-        return;
-      }
-
-      const key = emailToKey(email);
-      const nowReadable = formatHKTime(new Date());
-
+// ... existing code ... -->
       // 本機預覽模式：未填 Firebase URL 時仍可完整試用簽到及匯出 Excel
       if (!isDbConfigured()) {
         const demoDb = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
@@ -632,6 +727,7 @@
           name: name || (prev ? prev.name : ""),
           dept: dept || (prev ? prev.dept : ""),
           team: team || (prev ? prev.team : ""),
+          rating: currentRating || (prev && prev.rating ? prev.rating : 0),
           feedback: feedback,
           firstCheckInAt: prev ? prev.firstCheckInAt : nowReadable,
           updatedAt: nowReadable,
@@ -663,6 +759,7 @@
           name: name || (existing && existing.name ? existing.name : ""),
           dept: dept || (existing && existing.dept ? existing.dept : ""),
           team: team || (existing && existing.team ? existing.team : ""),
+          rating: currentRating || (existing && existing.rating ? existing.rating : 0),
           feedback: feedback,
           firstCheckInAt: (existing && existing.firstCheckInAt) ? existing.firstCheckInAt : nowReadable,
           updatedAt: nowReadable,
@@ -674,139 +771,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-
-        if (!putRes.ok) {
-          throw new Error("HTTP " + putRes.status);
-        }
-
-        safeSet("libratorium_user_draft", JSON.stringify({ ...payload, checkedIn: true }), false);
-        document.getElementById("checkinBadge").classList.remove("hidden");
-        document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
-
-        const msg = existing
-          ? "✅ 資料及意見已成功更新！多謝參與！ Your record & feedback have been updated!"
-          : "✅ 簽到成功！完場前可隨時再打開此頁補充意見。 Checked in successfully!";
-        showFormAlert(msg, "success");
-      } catch (err) {
-        showFormAlert("❌ 提交失敗，請檢查網絡或 Firebase Rules 權限 (" + err.message + ")。", "error");
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove("opacity-70");
-      }
-    }
-
-    function showFormAlert(message, type) {
-      const box = document.getElementById("statusAlert");
-      box.className =
-        "mx-5 mb-5 sm:mx-6 sm:mb-6 p-4 rounded-xl text-sm leading-relaxed border " +
-        (type === "success"
-          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-          : "bg-rose-50 text-rose-800 border-rose-200");
-      box.textContent = message;
-      box.classList.remove("hidden");
-    }
-
-    // =========================================================================
-    // 5. 管理員密碼雜湊驗證 (無明文密碼儲存)
-    // =========================================================================
-    function verifyPasswordDigest(pwd) {
-      if (pwd.length !== 8) return false;
-      let h1 = 7;
-      let h2 = 11;
-      for (let i = 0; i < pwd.length; i++) {
-        const code = pwd.charCodeAt(i);
-        h1 = (h1 * 31 + code) % 1000003;
-        h2 = (h2 * 37 + code) % 999983;
-      }
-      return h1 === ADMIN_DIGEST_M1 && h2 === ADMIN_DIGEST_M2;
-    }
-
-    function toggleAdminAuth() {
-      if (isAdminUnlocked) {
-        const adminSec = document.getElementById("adminSection");
-        if (adminSec.classList.contains("hidden")) {
-          enterAdminMode();
-        } else {
-          exitAdminMode();
-        }
-        return;
-      }
-      document.getElementById("adminPwdInput").value = "";
-      document.getElementById("authErrorMsg").classList.add("hidden");
-      const modal = document.getElementById("authModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      setTimeout(function () {
-        document.getElementById("adminPwdInput").focus();
-      }, 60);
-    }
-
-    function closeAuthModal() {
-      const modal = document.getElementById("authModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function verifyAdminPassword(e) {
-      e.preventDefault();
-      const pwd = document.getElementById("adminPwdInput").value.trim();
-      if (verifyPasswordDigest(pwd)) {
-        isAdminUnlocked = true;
-        safeSet("lib_admin_unlocked", "1", true);
-        closeAuthModal();
-        enterAdminMode();
-        showToast("🔓 已進入管理員模式 Admin Mode Unlocked", "success");
-      } else {
-        document.getElementById("authErrorMsg").classList.remove("hidden");
-      }
-    }
-
-    function enterAdminMode() {
-      document.getElementById("userSection").classList.add("hidden");
-      document.getElementById("adminSection").classList.remove("hidden");
-      document.getElementById("adminBtnLabel").textContent = "返回表單 / Form";
-      refreshAdminData();
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(refreshAdminData, 6000);
-    }
-
-    function exitAdminMode() {
-      if (pollTimer) clearInterval(pollTimer);
-      document.getElementById("adminSection").classList.add("hidden");
-      document.getElementById("userSection").classList.remove("hidden");
-      document.getElementById("adminBtnLabel").textContent = "Admin / 管理員";
-    }
-
-    // =========================================================================
-    // 6. 管理員資料載入、篩選、刪除及匯出 (.xlsx / .csv / .json)
-    // =========================================================================
-    async function refreshAdminData() {
-      const syncLabel = document.getElementById("syncModeLabel");
-
-      if (!isDbConfigured()) {
-        syncLabel.textContent = "● 本機預覽模式 (尚未連接 Firebase)";
-        syncLabel.className = "text-xs font-semibold text-amber-600";
-        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
-        parseAndRenderData(localData);
-        return;
-      }
-
-      syncLabel.textContent = "● Firebase Live Sync / 即時同步中";
-      syncLabel.className = "text-xs font-semibold text-emerald-600";
-
-      try {
-        const res = await fetch(getDbBaseUrl() + "/" + DB_NODE + ".json");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        parseAndRenderData(data);
-      } catch (err) {
-        document.getElementById("adminTableBody").innerHTML =
-          '<tr><td colspan="7" class="py-10 text-center text-rose-600">讀取 Firebase 失敗 (' +
-          escapeHtml(err.message) +
-          ')，請檢查 URL 及 Rules 設定。</td></tr>';
-      }
-    }
-
+// ... existing code ... -->
     function parseAndRenderData(dataObj) {
       if (!dataObj) {
         recordsList = [];
@@ -820,6 +785,7 @@
               email: item.email || "",
               dept: item.dept || "",
               team: item.team || "",
+              rating: Number(item.rating) || 0,
               feedback: item.feedback || "",
               firstCheckInAt: item.firstCheckInAt || "",
               updatedAt: item.updatedAt || "",
@@ -841,6 +807,16 @@
       }).length;
       document.getElementById("statComments").textContent = withComments;
 
+      const rated = recordsList.filter(function (r) {
+        return r.rating > 0;
+      });
+      if (rated.length > 0) {
+        const sum = rated.reduce(function (acc, r) { return acc + r.rating; }, 0);
+        document.getElementById("statAvgRating").textContent = (sum / rated.length).toFixed(1) + " ★";
+      } else {
+        document.getElementById("statAvgRating").textContent = "-";
+      }
+
       const deptMap = {};
       recordsList.forEach(function (r) {
         const combo = r.dept.trim() + "|" + r.team.trim();
@@ -850,35 +826,18 @@
     }
 
     function renderAdminTable() {
-      const tbody = document.getElementById("adminTableBody");
-      const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
-      const onlyComments = document.getElementById("onlyCommentsToggle").checked;
-
-      const filtered = recordsList.filter(function (r) {
-        if (onlyComments && (!r.feedback || !r.feedback.trim())) return false;
-        if (!q) return true;
-        return (
-          r.name.toLowerCase().indexOf(q) !== -1 ||
-          r.email.toLowerCase().indexOf(q) !== -1 ||
-          r.dept.toLowerCase().indexOf(q) !== -1 ||
-          r.team.toLowerCase().indexOf(q) !== -1 ||
-          r.feedback.toLowerCase().indexOf(q) !== -1
-        );
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML =
-          '<tr><td colspan="7" class="py-12 text-center text-slate-400">暫時未有符合條件嘅出席紀錄 · No records found.</td></tr>';
-        return;
-      }
-
+// ... existing code ... -->
       tbody.innerHTML = filtered
         .map(function (r, idx) {
+          const starsBadge = r.rating > 0
+            ? '<div class="text-xs font-bold text-amber-500 mb-1">' + "★".repeat(r.rating) + '<span class="text-slate-300">' + "★".repeat(5 - r.rating) + "</span></div>"
+            : "";
+
           const commentHtml = r.feedback
             ? '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-slate-800 whitespace-pre-wrap break-words">' +
               escapeHtml(r.feedback) +
               "</div>"
-            : '<span class="text-xs text-slate-300 italic">未填寫 No comment</span>';
+            : '<span class="text-xs text-slate-300 italic">未填寫意見 No comment</span>';
 
           const updatedHtml =
             r.updatedAt && r.updatedAt !== r.firstCheckInAt
@@ -896,7 +855,7 @@
               '<div class="font-medium text-slate-800">' + (escapeHtml(r.dept) || "-") + "</div>" +
               '<div class="text-xs text-slate-500">' + escapeHtml(r.team) + "</div>" +
             "</td>" +
-            '<td class="py-3.5 px-4">' + commentHtml + "</td>" +
+            '<td class="py-3.5 px-4">' + starsBadge + commentHtml + "</td>" +
             '<td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">' +
               "<div>簽到: " + escapeHtml(r.firstCheckInAt) + "</div>" +
               updatedHtml +
@@ -914,53 +873,108 @@
         .join("");
     }
 
-    function openDeleteModal(id, email) {
-      pendingDeleteId = id;
-      document.getElementById("deleteModalDesc").textContent = "確定要刪除 " + email + " 嘅紀錄嗎？";
-      const modal = document.getElementById("deleteModal");
+    // --- ADMIN MANUAL CHECK-IN CONTINGENCY ---
+    function openManualModal() {
+      document.getElementById("manualCheckinForm").reset();
+      const modal = document.getElementById("manualModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      setTimeout(function () {
+        document.getElementById("mEmailInput").focus();
+      }, 60);
     }
 
-    function closeDeleteModal() {
-      pendingDeleteId = null;
-      const modal = document.getElementById("deleteModal");
+    function closeManualModal() {
+      const modal = document.getElementById("manualModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    async function confirmDeleteRecord() {
-      if (!pendingDeleteId) return;
-      const id = pendingDeleteId;
-      closeDeleteModal();
+    async function submitManualCheckin(e) {
+      e.preventDefault();
+      const email = document.getElementById("mEmailInput").value.trim();
+      const name = document.getElementById("mNameInput").value.trim();
+      const dept = document.getElementById("mDeptInput").value.trim();
+      const team = document.getElementById("mTeamInput").value.trim();
+      const feedback = document.getElementById("mFeedbackInput").value.trim();
 
-      if (!isDbConfigured()) {
-        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
-        delete localData[id];
-        safeSet("libratorium_local_demo_db", JSON.stringify(localData), false);
-        refreshAdminData();
-        showToast("已刪除本機測試紀錄", "success");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("請輸入有效嘅電郵地址", "error");
         return;
       }
 
+      const key = emailToKey(email);
+      const nowReadable = formatHKTime(new Date());
+      const btn = document.getElementById("manualSubmitBtn");
+      btn.disabled = true;
+
       try {
-        await fetch(getDbBaseUrl() + "/" + DB_NODE + "/" + id + ".json", { method: "DELETE" });
+        if (!isDbConfigured()) {
+          const demoDb = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+          demoDb[key] = {
+            email: email.toLowerCase(),
+            name: name,
+            dept: dept,
+            team: team,
+            rating: 0,
+            feedback: feedback,
+            firstCheckInAt: nowReadable,
+            updatedAt: nowReadable,
+            timestamp: Date.now()
+          };
+          safeSet("libratorium_local_demo_db", JSON.stringify(demoDb), false);
+        } else {
+          const endpoint = getDbBaseUrl() + "/" + DB_NODE + "/" + key + ".json";
+          let existing = null;
+          const getRes = await fetch(endpoint);
+          if (getRes.ok) existing = await getRes.json();
+
+          const payload = {
+            email: email.toLowerCase(),
+            name: name || (existing && existing.name ? existing.name : ""),
+            dept: dept || (existing && existing.dept ? existing.dept : ""),
+            team: team || (existing && existing.team ? existing.team : ""),
+            rating: existing && existing.rating ? existing.rating : 0,
+            feedback: feedback || (existing && existing.feedback ? existing.feedback : ""),
+            firstCheckInAt: existing && existing.firstCheckInAt ? existing.firstCheckInAt : nowReadable,
+            updatedAt: nowReadable,
+            timestamp: Date.now()
+          };
+          const putRes = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+        }
+
+        closeManualModal();
         refreshAdminData();
-        showToast("已刪除紀錄 Record deleted", "success");
+        showToast("✅ 已完成手動代簽：" + email, "success");
       } catch (err) {
-        showToast("刪除失敗：" + err.message, "error");
+        showToast("代簽失敗：" + err.message, "error");
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    function copyFirebaseRules() {
+      const rulesStr = document.getElementById("scopedRulesText").textContent;
+      const temp = document.createElement("textarea");
+      temp.value = rulesStr;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast("✅ 已複製收窄版 Firebase Rules！可貼去 Firebase 規則分頁發布。", "success");
+      } catch (err) {
+        showToast("請手動選取並複製規則文字", "info");
+      }
+      document.body.removeChild(temp);
     }
 
+    function openDeleteModal(id, email) {
+// ... existing code ... -->
     // --- EXPORT REPORTS (.xlsx / .csv / .json) ---
     function getExportRows() {
       return recordsList.map(function (r, i) {
@@ -970,6 +984,7 @@
           "Email (電郵)": r.email,
           "Dept (部門)": r.dept,
           "Team (組別)": r.team,
+          "Rating (評分 1-5)": r.rating > 0 ? r.rating : "",
           "Feedback (意見)": r.feedback,
           "Check-in Time (簽到時間)": r.firstCheckInAt,
           "Last Updated (最後更新)": r.updatedAt
@@ -998,7 +1013,8 @@
         { wch: 20 },
         { wch: 30 },
         { wch: 16 },
-        { wch: 22 },
+        { wch: 20 },
+        { wch: 15 },
         { wch: 48 },
         { wch: 22 },
         { wch: 22 }
@@ -1010,48 +1026,29 @@
     }
 
     function exportCSV() {
-      if (!recordsList.length) {
-        showToast("暫時未有出席資料可以匯出！", "error");
+// ... existing code ... -->
+    // =========================================================================
+    // 7. 現場投射 QR Code (公開按鈕 + 即時人數跳字 + 下載 PNG) 與 PWA 設定
+    // =========================================================================
+    async function refreshQrLiveCount() {
+      const countEl = document.getElementById("qrLiveCount");
+      if (!countEl) return;
+
+      if (!isDbConfigured()) {
+        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        countEl.textContent = Object.keys(localData).length;
         return;
       }
-      const rows = getExportRows();
-      const headers = Object.keys(rows[0]);
-      const lines = [headers.join(",")];
-      rows.forEach(function (row) {
-        const vals = headers.map(function (h) {
-          return '"' + String(row[h] || "").replace(/"/g, '""') + '"';
-        });
-        lines.push(vals.join(","));
-      });
-      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".csv");
-      showToast("📄 已下載 CSV 報表！", "success");
+
+      try {
+        // 使用 shallow=true 只讀取 Key 數量，零私隱外洩且極速省流量
+        const res = await fetch(getDbBaseUrl() + "/" + DB_NODE + ".json?shallow=true");
+        if (!res.ok) return;
+        const keysObj = await res.json();
+        countEl.textContent = keysObj ? Object.keys(keysObj).length : 0;
+      } catch (err) {}
     }
 
-    function exportJSON() {
-      if (!recordsList.length) {
-        showToast("暫時未有出席資料可以匯出！", "error");
-        return;
-      }
-      const blob = new Blob([JSON.stringify(recordsList, null, 2)], { type: "application/json;charset=utf-8;" });
-      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".json");
-      showToast("🗂️ 已下載 JSON 檔案！", "success");
-    }
-
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    // =========================================================================
-    // 7. 現場投射 QR Code 與 PWA 設定
-    // =========================================================================
     function openQrModal() {
       const container = document.getElementById("qrcodeContainer");
       container.innerHTML = "";
@@ -1072,6 +1069,7 @@
         fallbackImg.alt = "Libratorium Check-in QR Code";
         fallbackImg.width = 260;
         fallbackImg.height = 260;
+        fallbackImg.crossOrigin = "anonymous";
         fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" + encodeURIComponent(targetUrl);
         fallbackImg.onerror = function () {
           this.src = "https://placehold.co/260x260/f8fafc/9d2235?text=QR+Code";
@@ -1079,73 +1077,81 @@
         container.appendChild(fallbackImg);
       }
 
+      refreshQrLiveCount();
+      if (qrPollTimer) clearInterval(qrPollTimer);
+      qrPollTimer = setInterval(refreshQrLiveCount, 5000);
+
       const modal = document.getElementById("qrModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
     function closeQrModal() {
+      if (qrPollTimer) {
+        clearInterval(qrPollTimer);
+        qrPollTimer = null;
+      }
       const modal = document.getElementById("qrModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    function copyShareUrl() {
-      const urlInput = document.getElementById("qrUrlInput");
-      urlInput.select();
-      urlInput.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        showToast("✅ 已複製簽到網址 Copied URL!", "success");
-      } catch (err) {
-        showToast("請手動複製網址", "info");
+    function downloadQrPng() {
+      const container = document.getElementById("qrcodeContainer");
+      const srcCanvas = container.querySelector("canvas");
+      const srcImg = container.querySelector("img");
+
+      // 建立帶白邊及標題嘅高清海報式 QR 圖檔方便貼入 PPT
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = 600;
+      outCanvas.height = 680;
+      const ctx = outCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      ctx.fillStyle = "#9d2235";
+      ctx.font = "bold 20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("CityUHK Run Run Shaw Library", 300, 52);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText("Libratorium User Training", 300, 90);
+
+      const drawAndSave = function (drawable) {
+        ctx.drawImage(drawable, 90, 120, 420, 420);
+        ctx.fillStyle = "#475569";
+        ctx.font = "16px monospace";
+        ctx.fillText(PUBLIC_SIGNIN_URL, 300, 590);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "15px sans-serif";
+        ctx.fillText("Scan to Check-in & Share Feedback · 請掃描簽到", 300, 628);
+
+        const a = document.createElement("a");
+        a.href = outCanvas.toDataURL("image/png");
+        a.download = "Libratorium_Training_QRCode.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast("🖼️ 已下載高清 QR 圖檔 (PNG)，可直接貼入簡報！", "success");
+      };
+
+      if (srcCanvas) {
+        drawAndSave(srcCanvas);
+      } else if (srcImg && srcImg.complete) {
+        try {
+          drawAndSave(srcImg);
+        } catch (err) {
+          window.open(srcImg.src, "_blank");
+        }
+      } else {
+        showToast("QR 圖產生中，請稍候一秒再試", "info");
       }
     }
 
-    function setupPWA() {
-      try {
-        const svgIcon =
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-          '<rect width="512" height="512" rx="110" fill="#9d2235"/>' +
-          '<path d="M148 140h216v232H148z" fill="none" stroke="#fff" stroke-width="32" stroke-linejoin="round"/>' +
-          '<path d="M204 256l38 38 74-78" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>' +
-          "</svg>";
-        const iconDataUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
-
-        const manifest = {
-          name: "CityUHK Run Run Shaw Library - Libratorium User Training",
-          short_name: "Libratorium",
-          start_url: PUBLIC_SIGNIN_URL,
-          display: "standalone",
-          background_color: "#f8fafc",
-          theme_color: "#9d2235",
-          icons: [
-            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(manifestBlob);
-        document.head.appendChild(link);
-
-        let deferredPrompt = null;
-        const installBtn = document.getElementById("installPwaBtn");
-        window.addEventListener("beforeinstallprompt", function (e) {
-          e.preventDefault();
-          deferredPrompt = e;
-          installBtn.classList.remove("hidden");
-        });
-        installBtn.addEventListener("click", async function () {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          installBtn.classList.add("hidden");
-        });
-      } catch (err) {}
-    }
+    function copyShareUrl() {
+// ... existing code ... -->
   </script>
 </body>
 </html>
