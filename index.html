@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityUHK Run Run Shaw Library - Libratorium User Training</title>
+  <meta name="theme-color" content="#9d2235" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Libratorium" />
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', '"Microsoft JhengHei"', 'sans-serif']
+          },
+          colors: {
+            cityu: {
+              burgundy: '#9d2235',
+              crimson: '#c8102e',
+              orange: '#d9531e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SheetJS (.xlsx Export) & QRCode.js -->
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- Global Floating Toast Notification (Replaces browser alert) -->
+  <div id="globalToast" class="fixed bottom-5 right-5 left-5 sm:left-auto sm:max-w-md z-50 hidden transform transition-all duration-200">
+    <div id="globalToastInner" class="rounded-2xl px-4 py-3.5 shadow-xl border text-sm font-medium flex items-start justify-between gap-3 bg-slate-900 text-white border-slate-700">
+      <span id="globalToastText">Notification</span>
+      <button type="button" onclick="hideToast()" class="text-white/70 hover:text-white font-bold leading-none px-1">&times;</button>
+    </div>
+  </div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-gradient-to-r from-[#9d2235] via-[#c8102e] to-[#d9531e] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Inline SVG Book/Check Icon -->
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/85 truncate">
+            CityUHK Run Run Shaw Library · 邵逸夫圖書館
+          </p>
+          <h1 class="text-sm sm:text-lg md:text-xl font-bold leading-snug truncate">
+            CityUHK Run Run Shaw Library - Libratorium User Training
+          </h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="installPwaBtn" type="button" class="hidden bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 transition">
+          📲 Install / 安裝
+        </button>
+        <button id="adminToggleBtn" type="button" onclick="toggleAdminAuth()" class="bg-black/25 hover:bg-black/40 text-white text-xs font-semibold px-3.5 py-2 rounded-xl border border-white/25 transition flex items-center gap-1.5">
+          <span>🔒</span>
+          <span id="adminBtnLabel">Admin / 管理員</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Firebase Setup Banner (Only visible when Firebase URL is not set yet) -->
+    <div id="dbConfigWarning" class="hidden mb-6 bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 text-xs sm:text-sm shadow-sm">
+      <p class="font-bold flex items-center gap-1.5">
+        <span>⚠️</span>
+        <span>尚未連接 Firebase 雲端資料庫 · Running in Local Preview Mode</span>
+      </p>
+      <p class="mt-1 text-amber-800 leading-relaxed">
+        目前處於<strong>本機預覽模式</strong>（可即刻測試填表、Admin 登入及 Excel 匯出）。正式俾同事掃 QR Code 前，請撳右上角 <strong>Admin / 管理員</strong> 貼上 Firebase Realtime Database URL，或修改檔案底部 <code class="bg-amber-100 px-1.5 py-0.5 rounded-md font-mono">DEFAULT_FIREBASE_DB_URL</code>。
+      </p>
+    </div>
+
+    <!-- ================= USER VIEW (ATTENDANCE & FEEDBACK FORM) ================= -->
+    <section id="userSection" class="max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <!-- Card Header -->
+        <div class="bg-slate-50/80 border-b border-slate-200 px-5 py-4 sm:px-6 flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">
+              Attendance &amp; Feedback · 出席簽到及意見收集
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              可先填妥資料簽到，完場前隨時再補充意見 · Check in now &amp; update comments anytime
+            </p>
+          </div>
+          <span id="checkinBadge" class="hidden inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 text-xs font-semibold px-3 py-1 rounded-full">
+            ✓ 已簽到 Checked-in
+          </span>
+        </div>
+
+        <!-- Form Body -->
+        <form id="attendanceForm" onsubmit="handleFormSubmit(event)" class="p-5 sm:p-6 space-y-4">
+          <!-- Email (MUST FILL) -->
+          <div>
+            <label for="emailInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Email · 電郵地址 <span class="text-rose-600 font-bold">* (Must Fill / 必填)</span>
+            </label>
+            <input
+              type="email"
+              id="emailInput"
+              required
+              placeholder="e.g. chan.tm@cityu.edu.hk"
+              autocomplete="email"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
+            />
+            <!-- Quick Email Domain Buttons -->
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-xs text-slate-400">快速輸入 Quick fill:</span>
+              <button type="button" onclick="appendDomain('@cityu.edu.hk')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @cityu.edu.hk
+              </button>
+              <button type="button" onclick="appendDomain('@my.cityu.edu.hk')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-medium transition">
+                @my.cityu.edu.hk
+              </button>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div>
+            <label for="nameInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Name · 姓名
+            </label>
+            <input
+              type="text"
+              id="nameInput"
+              placeholder="Your Name / 你的姓名"
+              autocomplete="name"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
+            />
+          </div>
+
+          <!-- Dept & Team -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="deptInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Dept · 部門
+              </label>
+              <input
+                type="text"
+                id="deptInput"
+                placeholder="e.g. LIB / CSC"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
+              />
+            </div>
+
+            <div>
+              <label for="teamInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Team · 組別
+              </label>
+              <input
+                type="text"
+                id="teamInput"
+                placeholder="e.g. Systems / Circulation"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition"
+              />
+            </div>
+          </div>
+
+          <!-- Feedback (Optional Textarea) -->
+          <div>
+            <label for="feedbackInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Feedback &amp; Comments · 意見及建議
+              <span class="text-xs font-normal text-slate-400 ml-1">(Optional / 選填)</span>
+            </label>
+            <textarea
+              id="feedbackInput"
+              rows="4"
+              placeholder="Share your thoughts, questions, or suggestions about Libratorium...&#10;歡迎分享你對 Libratorium 設備、操作流程或培訓內容嘅意見..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9d2235] focus:border-transparent transition resize-y"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full bg-gradient-to-r from-[#9d2235] via-[#c8102e] to-[#d9531e] hover:opacity-95 text-white font-semibold py-3.5 px-5 rounded-xl shadow-md transition text-sm sm:text-base flex items-center justify-center gap-2"
+          >
+            <span id="submitBtnText">Submit Attendance &amp; Feedback · 提交簽到及意見</span>
+          </button>
+        </form>
+
+        <!-- In-card Submission Status Message -->
+        <div id="statusAlert" class="hidden mx-5 mb-5 sm:mx-6 sm:mb-6 p-4 rounded-xl text-sm leading-relaxed"></div>
+      </div>
+
+      <p class="text-center text-xs text-slate-400 mt-4 leading-relaxed">
+        如使用同一電郵再次提交，系統會自動更新你嘅紀錄及意見，唔會重複計算出席人數。<br />
+        Submitting again with the same email updates your record without duplicating attendance.
+      </p>
+    </section>
+
+    <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+    <section id="adminSection" class="hidden space-y-5">
+      <!-- Top Action Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="bg-rose-100 text-[#9d2235] text-xs font-bold px-2.5 py-0.5 rounded-full">
+              ADMIN MODE
+            </span>
+            <span id="syncModeLabel" class="text-xs font-semibold text-emerald-600">
+              ● Live Sync / 即時同步
+            </span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+            出席名單及意見管理 · Attendance &amp; Feedback Dashboard
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openQrModal()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            📱 投射 QR Code
+          </button>
+          <button type="button" onclick="refreshAdminData()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition">
+            🔄 重新整理
+          </button>
+          <button type="button" onclick="exportExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            📊 Excel (.xlsx)
+          </button>
+          <button type="button" onclick="exportCSV()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            📄 CSV
+          </button>
+          <button type="button" onclick="exportJSON()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition shadow-sm">
+            🗂️ JSON
+          </button>
+          <button type="button" onclick="exitAdminMode()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl transition">
+            ↩ 返回表單
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-[#9d2235] flex items-center justify-center text-xl shrink-0">
+            👥
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">總出席人數 Total Attendees</p>
+            <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+            💬
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">已留意見人數 With Comments</p>
+            <p id="statComments" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+            🏢
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">部門/組別數目 Depts &amp; Teams</p>
+            <p id="statDepts" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Data Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <input
+            type="text"
+            id="adminSearchInput"
+            oninput="renderAdminTable()"
+            placeholder="🔍 搜尋 Name / Email / Dept / Team / 意見..."
+            class="w-full sm:max-w-sm rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]"
+          />
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="onlyCommentsToggle" onchange="renderAdminTable()" class="rounded text-[#9d2235] focus:ring-[#9d2235] w-4 h-4" />
+            <span>只顯示有填意見嘅紀錄 Only show entries with comments</span>
+          </label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-semibold">
+                <th class="py-3.5 px-4 w-12">#</th>
+                <th class="py-3.5 px-4">Name · 姓名</th>
+                <th class="py-3.5 px-4">Email · 電郵</th>
+                <th class="py-3.5 px-4">Dept / Team · 部門及組別</th>
+                <th class="py-3.5 px-4 min-w-[240px]">Feedback · 意見</th>
+                <th class="py-3.5 px-4 whitespace-nowrap">Time · 簽到/更新時間</th>
+                <th class="py-3.5 px-4 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="7" class="py-10 text-center text-slate-400">載入中 Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Firebase Quick Setup Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 mb-2">
+          ⚙️ Firebase Realtime Database 連線設定 · Connection Setup
+        </h3>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            type="url"
+            id="runtimeDbUrlInput"
+            placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app"
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#9d2235]"
+          />
+          <button type="button" onclick="saveRuntimeDbUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition shrink-0">
+            儲存本機測試 URL
+          </button>
+        </div>
+        <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+          提示：喺度貼 URL 可以即刻測試雲端讀寫；放上 GitHub Pages 俾參加者用之前，記得將同一條 URL 貼入 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">index.html</code> 底部嘅 <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">DEFAULT_FIREBASE_DB_URL</code>。
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= ADMIN LOGIN MODAL ================= -->
+  <div id="authModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">🔒 Admin Login · 管理員驗證</h3>
+        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">&times;</button>
+      </div>
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+        <div>
+          <label for="adminPwdInput" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            請輸入管理員密碼 Enter Admin Password
+          </label>
+          <input
+            type="password"
+            id="adminPwdInput"
+            required
+            placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#9d2235]"
+          />
+          <p id="authErrorMsg" class="hidden text-xs text-rose-600 font-semibold mt-1.5">
+            密碼錯誤 Incorrect password!
+          </p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeAuthModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+            取消 Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#9d2235] to-[#d9531e] shadow-sm">
+            登入 Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRMATION MODAL (Replaces confirm()) ================= -->
+  <div id="deleteModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <h3 class="text-base font-bold text-slate-900">確認刪除紀錄 · Confirm Delete</h3>
+      <p id="deleteModalDesc" class="text-sm text-slate-600 mt-2 leading-relaxed">
+        確定要刪除呢筆出席紀錄嗎？
+      </p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          取消 Cancel
+        </button>
+        <button type="button" onclick="confirmDeleteRecord()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+          確定刪除 Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROJECTOR QR CODE MODAL ================= -->
+  <div id="qrModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center relative">
+      <button type="button" onclick="closeQrModal()" class="absolute right-5 top-4 text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      <p class="text-xs font-bold uppercase tracking-widest text-[#9d2235]">CityUHK Run Run Shaw Library</p>
+      <h3 class="text-xl font-bold text-slate-900 mt-1">Libratorium User Training</h3>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1 mb-5">
+        請掃描 QR Code 簽到及提交意見 · Scan to Check-in &amp; Share Feedback
+      </p>
+      <div id="qrcodeContainer" class="inline-flex items-center justify-center p-4 bg-white border-2 border-slate-100 rounded-2xl min-w-[240px] min-h-[240px] shadow-inner"></div>
+      <div class="mt-4 flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <input id="qrUrlInput" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-slate-600 focus:outline-none px-1" />
+        <button type="button" onclick="copyShareUrl()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
+          複製 Copy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="py-4 text-center text-xs text-slate-400 border-t border-slate-200 bg-white">
+    CityUHK Run Run Shaw Library - Libratorium User Training
+  </footer>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    // =========================================================================
+    // 1. FIREBASE 設定區 (已連接 cityu-gathering Realtime Database)
+    // =========================================================================
+    const DEFAULT_FIREBASE_DB_URL = "https://cityu-gathering-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    // 獨立資料庫節點名稱，與其他活動完全隔離
+    const DB_NODE = "libratorium_training_20261130";
+
+    // 雙質數模雜湊常數 (加密驗證管理員密碼，原始碼絕無明文密碼，並同時支援 file:// 及 https://)
+    const ADMIN_DIGEST_M1 = 281293;
+    const ADMIN_DIGEST_M2 = 526636;
+
+    // =========================================================================
+    // 2. 安全本機儲存與 Toast 訊息工具 (兼容本地 file:// 直接開啟)
+    // =========================================================================
+    const memoryFallback = {};
+    let toastTimer = null;
+    let pendingDeleteId = null;
+
+    function safeGet(key, sessionOnly) {
+      try {
+        const target = sessionOnly ? window.sessionStorage : window.localStorage;
+        return target.getItem(key);
+      } catch (err) {
+        return memoryFallback[key] || null;
+      }
+    }
+
+    function safeSet(key, value, sessionOnly) {
+      try {
+        const target = sessionOnly ? window.sessionStorage : window.localStorage;
+        target.setItem(key, value);
+      } catch (err) {
+        memoryFallback[key] = value;
+      }
+    }
+
+    function showToast(message, variant) {
+      const wrap = document.getElementById("globalToast");
+      const inner = document.getElementById("globalToastInner");
+      const text = document.getElementById("globalToastText");
+      text.textContent = message;
+
+      if (variant === "error") {
+        inner.className = "rounded-2xl px-4 py-3.5 shadow-xl border text-sm font-medium flex items-start justify-between gap-3 bg-rose-700 text-white border-rose-600";
+      } else if (variant === "success") {
+        inner.className = "rounded-2xl px-4 py-3.5 shadow-xl border text-sm font-medium flex items-start justify-between gap-3 bg-emerald-700 text-white border-emerald-600";
+      } else {
+        inner.className = "rounded-2xl px-4 py-3.5 shadow-xl border text-sm font-medium flex items-start justify-between gap-3 bg-slate-900 text-white border-slate-700";
+      }
+
+      wrap.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById("globalToast").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 3. 初始化與連線檢查
+    // =========================================================================
+    let recordsList = [];
+    let pollTimer = null;
+    let isAdminUnlocked = safeGet("lib_admin_unlocked", true) === "1";
+
+    function getDbBaseUrl() {
+      const override = safeGet("lib_runtime_db_url", false);
+      const raw = (override && override.trim()) ? override.trim() : DEFAULT_FIREBASE_DB_URL.trim();
+      return raw.replace(/\/+$/, "");
+    }
+
+    function isDbConfigured() {
+      const url = getDbBaseUrl();
+      return (
+        url.indexOf("https://") === 0 &&
+        url.indexOf("PASTE_YOUR_") === -1 &&
+        url.indexOf("console.firebase.google.com") === -1
+      );
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      setupPWA();
+      restoreLocalUserDraft();
+      checkDbWarning();
+      if (isAdminUnlocked) {
+        enterAdminMode();
+      }
+    });
+
+    function checkDbWarning() {
+      const warnEl = document.getElementById("dbConfigWarning");
+      if (!isDbConfigured()) {
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+      const runtimeInput = document.getElementById("runtimeDbUrlInput");
+      if (runtimeInput && isDbConfigured()) {
+        runtimeInput.value = getDbBaseUrl();
+      }
+    }
+
+    function saveRuntimeDbUrl() {
+      const val = document.getElementById("runtimeDbUrlInput").value.trim().replace(/\/+$/, "");
+      if (val.indexOf("https://") !== 0 || val.indexOf("console.firebase.google.com") !== -1) {
+        showToast("網址格式唔啱！請貼上 https://xxx-default-rtdb...firebasedatabase.app 格式網址。", "error");
+        return;
+      }
+      safeSet("lib_runtime_db_url", val, false);
+      checkDbWarning();
+      refreshAdminData();
+      showToast("✅ 已儲存本機測試 Firebase URL，即時同步已啟動！", "success");
+    }
+
+    // =========================================================================
+    // 4. 參加者簽到與更新意見邏輯
+    // =========================================================================
+    function appendDomain(domain) {
+      const input = document.getElementById("emailInput");
+      let val = input.value.trim();
+      if (!val) {
+        input.focus();
+        return;
+      }
+      if (val.indexOf("@") !== -1) {
+        val = val.split("@")[0];
+      }
+      input.value = val + domain;
+      input.focus();
+    }
+
+    function emailToKey(email) {
+      return email.trim().toLowerCase().replace(/[.#$\[\]\/@]/g, "_");
+    }
+
+    function restoreLocalUserDraft() {
+      try {
+        const raw = safeGet("libratorium_user_draft", false);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.email) {
+          document.getElementById("emailInput").value = saved.email || "";
+          document.getElementById("nameInput").value = saved.name || "";
+          document.getElementById("deptInput").value = saved.dept || "";
+          document.getElementById("teamInput").value = saved.team || "";
+          document.getElementById("feedbackInput").value = saved.feedback || "";
+          if (saved.checkedIn) {
+            document.getElementById("checkinBadge").classList.remove("hidden");
+            document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
+          }
+        }
+      } catch (err) {}
+    }
+
+    function formatHKTime(dateObj) {
+      try {
+        return dateObj.toLocaleString("zh-HK", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      } catch (err) {
+        return dateObj.toISOString();
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value.trim();
+      const name = document.getElementById("nameInput").value.trim();
+      const dept = document.getElementById("deptInput").value.trim();
+      const team = document.getElementById("teamInput").value.trim();
+      const feedback = document.getElementById("feedbackInput").value.trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFormAlert("❌ 請輸入有效嘅電郵地址 · Please enter a valid email address.", "error");
+        return;
+      }
+
+      const key = emailToKey(email);
+      const nowReadable = formatHKTime(new Date());
+
+      // 本機預覽模式：未填 Firebase URL 時仍可完整試用簽到及匯出 Excel
+      if (!isDbConfigured()) {
+        const demoDb = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        const prev = demoDb[key] || null;
+        const demoRecord = {
+          email: email.toLowerCase(),
+          name: name || (prev ? prev.name : ""),
+          dept: dept || (prev ? prev.dept : ""),
+          team: team || (prev ? prev.team : ""),
+          feedback: feedback,
+          firstCheckInAt: prev ? prev.firstCheckInAt : nowReadable,
+          updatedAt: nowReadable,
+          timestamp: Date.now()
+        };
+        demoDb[key] = demoRecord;
+        safeSet("libratorium_local_demo_db", JSON.stringify(demoDb), false);
+        safeSet("libratorium_user_draft", JSON.stringify({ ...demoRecord, checkedIn: true }), false);
+        document.getElementById("checkinBadge").classList.remove("hidden");
+        document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
+        showFormAlert("✅ [本機預覽模式] 簽到及意見已儲存！你可以撳右上角 Admin 試睇名單同匯出 Excel。", "success");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.classList.add("opacity-70");
+      const endpoint = getDbBaseUrl() + "/" + DB_NODE + "/" + key + ".json";
+
+      try {
+        let existing = null;
+        const getRes = await fetch(endpoint);
+        if (getRes.ok) {
+          existing = await getRes.json();
+        }
+
+        const payload = {
+          email: email.toLowerCase(),
+          name: name || (existing && existing.name ? existing.name : ""),
+          dept: dept || (existing && existing.dept ? existing.dept : ""),
+          team: team || (existing && existing.team ? existing.team : ""),
+          feedback: feedback,
+          firstCheckInAt: (existing && existing.firstCheckInAt) ? existing.firstCheckInAt : nowReadable,
+          updatedAt: nowReadable,
+          timestamp: Date.now()
+        };
+
+        const putRes = await fetch(endpoint, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          throw new Error("HTTP " + putRes.status);
+        }
+
+        safeSet("libratorium_user_draft", JSON.stringify({ ...payload, checkedIn: true }), false);
+        document.getElementById("checkinBadge").classList.remove("hidden");
+        document.getElementById("submitBtnText").textContent = "Update Attendance & Feedback · 更新資料及意見";
+
+        const msg = existing
+          ? "✅ 資料及意見已成功更新！多謝參與！ Your record & feedback have been updated!"
+          : "✅ 簽到成功！完場前可隨時再打開此頁補充意見。 Checked in successfully!";
+        showFormAlert(msg, "success");
+      } catch (err) {
+        showFormAlert("❌ 提交失敗，請檢查網絡或 Firebase Rules 權限 (" + err.message + ")。", "error");
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("opacity-70");
+      }
+    }
+
+    function showFormAlert(message, type) {
+      const box = document.getElementById("statusAlert");
+      box.className =
+        "mx-5 mb-5 sm:mx-6 sm:mb-6 p-4 rounded-xl text-sm leading-relaxed border " +
+        (type === "success"
+          ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+          : "bg-rose-50 text-rose-800 border-rose-200");
+      box.textContent = message;
+      box.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 5. 管理員密碼雜湊驗證 (無明文密碼儲存)
+    // =========================================================================
+    function verifyPasswordDigest(pwd) {
+      if (pwd.length !== 8) return false;
+      let h1 = 7;
+      let h2 = 11;
+      for (let i = 0; i < pwd.length; i++) {
+        const code = pwd.charCodeAt(i);
+        h1 = (h1 * 31 + code) % 1000003;
+        h2 = (h2 * 37 + code) % 999983;
+      }
+      return h1 === ADMIN_DIGEST_M1 && h2 === ADMIN_DIGEST_M2;
+    }
+
+    function toggleAdminAuth() {
+      if (isAdminUnlocked) {
+        const adminSec = document.getElementById("adminSection");
+        if (adminSec.classList.contains("hidden")) {
+          enterAdminMode();
+        } else {
+          exitAdminMode();
+        }
+        return;
+      }
+      document.getElementById("adminPwdInput").value = "";
+      document.getElementById("authErrorMsg").classList.add("hidden");
+      const modal = document.getElementById("authModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(function () {
+        document.getElementById("adminPwdInput").focus();
+      }, 60);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById("authModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const pwd = document.getElementById("adminPwdInput").value.trim();
+      if (verifyPasswordDigest(pwd)) {
+        isAdminUnlocked = true;
+        safeSet("lib_admin_unlocked", "1", true);
+        closeAuthModal();
+        enterAdminMode();
+        showToast("🔓 已進入管理員模式 Admin Mode Unlocked", "success");
+      } else {
+        document.getElementById("authErrorMsg").classList.remove("hidden");
+      }
+    }
+
+    function enterAdminMode() {
+      document.getElementById("userSection").classList.add("hidden");
+      document.getElementById("adminSection").classList.remove("hidden");
+      document.getElementById("adminBtnLabel").textContent = "返回表單 / Form";
+      refreshAdminData();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(refreshAdminData, 6000);
+    }
+
+    function exitAdminMode() {
+      if (pollTimer) clearInterval(pollTimer);
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("userSection").classList.remove("hidden");
+      document.getElementById("adminBtnLabel").textContent = "Admin / 管理員";
+    }
+
+    // =========================================================================
+    // 6. 管理員資料載入、篩選、刪除及匯出 (.xlsx / .csv / .json)
+    // =========================================================================
+    async function refreshAdminData() {
+      const syncLabel = document.getElementById("syncModeLabel");
+
+      if (!isDbConfigured()) {
+        syncLabel.textContent = "● 本機預覽模式 (尚未連接 Firebase)";
+        syncLabel.className = "text-xs font-semibold text-amber-600";
+        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        parseAndRenderData(localData);
+        return;
+      }
+
+      syncLabel.textContent = "● Firebase Live Sync / 即時同步中";
+      syncLabel.className = "text-xs font-semibold text-emerald-600";
+
+      try {
+        const res = await fetch(getDbBaseUrl() + "/" + DB_NODE + ".json");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        parseAndRenderData(data);
+      } catch (err) {
+        document.getElementById("adminTableBody").innerHTML =
+          '<tr><td colspan="7" class="py-10 text-center text-rose-600">讀取 Firebase 失敗 (' +
+          escapeHtml(err.message) +
+          ')，請檢查 URL 及 Rules 設定。</td></tr>';
+      }
+    }
+
+    function parseAndRenderData(dataObj) {
+      if (!dataObj) {
+        recordsList = [];
+      } else {
+        recordsList = Object.keys(dataObj)
+          .map(function (id) {
+            const item = dataObj[id] || {};
+            return {
+              id: id,
+              name: item.name || "",
+              email: item.email || "",
+              dept: item.dept || "",
+              team: item.team || "",
+              feedback: item.feedback || "",
+              firstCheckInAt: item.firstCheckInAt || "",
+              updatedAt: item.updatedAt || "",
+              timestamp: item.timestamp || 0
+            };
+          })
+          .sort(function (a, b) {
+            return b.timestamp - a.timestamp;
+          });
+      }
+      updateAdminStats();
+      renderAdminTable();
+    }
+
+    function updateAdminStats() {
+      document.getElementById("statTotal").textContent = recordsList.length;
+      const withComments = recordsList.filter(function (r) {
+        return r.feedback && r.feedback.trim().length > 0;
+      }).length;
+      document.getElementById("statComments").textContent = withComments;
+
+      const deptMap = {};
+      recordsList.forEach(function (r) {
+        const combo = r.dept.trim() + "|" + r.team.trim();
+        if (combo !== "|") deptMap[combo] = true;
+      });
+      document.getElementById("statDepts").textContent = Object.keys(deptMap).length;
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById("adminTableBody");
+      const q = (document.getElementById("adminSearchInput").value || "").trim().toLowerCase();
+      const onlyComments = document.getElementById("onlyCommentsToggle").checked;
+
+      const filtered = recordsList.filter(function (r) {
+        if (onlyComments && (!r.feedback || !r.feedback.trim())) return false;
+        if (!q) return true;
+        return (
+          r.name.toLowerCase().indexOf(q) !== -1 ||
+          r.email.toLowerCase().indexOf(q) !== -1 ||
+          r.dept.toLowerCase().indexOf(q) !== -1 ||
+          r.team.toLowerCase().indexOf(q) !== -1 ||
+          r.feedback.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML =
+          '<tr><td colspan="7" class="py-12 text-center text-slate-400">暫時未有符合條件嘅出席紀錄 · No records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(function (r, idx) {
+          const commentHtml = r.feedback
+            ? '<div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-slate-800 whitespace-pre-wrap break-words">' +
+              escapeHtml(r.feedback) +
+              "</div>"
+            : '<span class="text-xs text-slate-300 italic">未填寫 No comment</span>';
+
+          const updatedHtml =
+            r.updatedAt && r.updatedAt !== r.firstCheckInAt
+              ? '<div class="text-[11px] text-indigo-600 mt-0.5">更新: ' + escapeHtml(r.updatedAt) + "</div>"
+              : "";
+
+          return (
+            '<tr class="hover:bg-slate-50 transition align-top">' +
+            '<td class="py-3.5 px-4 text-xs font-mono text-slate-400">' + (idx + 1) + "</td>" +
+            '<td class="py-3.5 px-4 font-semibold text-slate-900">' +
+              (escapeHtml(r.name) || '<span class="text-slate-300">-</span>') +
+            "</td>" +
+            '<td class="py-3.5 px-4 font-mono text-xs text-slate-700">' + escapeHtml(r.email) + "</td>" +
+            '<td class="py-3.5 px-4">' +
+              '<div class="font-medium text-slate-800">' + (escapeHtml(r.dept) || "-") + "</div>" +
+              '<div class="text-xs text-slate-500">' + escapeHtml(r.team) + "</div>" +
+            "</td>" +
+            '<td class="py-3.5 px-4">' + commentHtml + "</td>" +
+            '<td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">' +
+              "<div>簽到: " + escapeHtml(r.firstCheckInAt) + "</div>" +
+              updatedHtml +
+            "</td>" +
+            '<td class="py-3.5 px-4 text-right">' +
+              '<button type="button" onclick="openDeleteModal(\'' +
+                r.id +
+                "', '" +
+                escapeHtml(r.email) +
+              '\')" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">刪除</button>' +
+            "</td>" +
+            "</tr>"
+          );
+        })
+        .join("");
+    }
+
+    function openDeleteModal(id, email) {
+      pendingDeleteId = id;
+      document.getElementById("deleteModalDesc").textContent = "確定要刪除 " + email + " 嘅紀錄嗎？";
+      const modal = document.getElementById("deleteModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById("deleteModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function confirmDeleteRecord() {
+      if (!pendingDeleteId) return;
+      const id = pendingDeleteId;
+      closeDeleteModal();
+
+      if (!isDbConfigured()) {
+        const localData = JSON.parse(safeGet("libratorium_local_demo_db", false) || "{}");
+        delete localData[id];
+        safeSet("libratorium_local_demo_db", JSON.stringify(localData), false);
+        refreshAdminData();
+        showToast("已刪除本機測試紀錄", "success");
+        return;
+      }
+
+      try {
+        await fetch(getDbBaseUrl() + "/" + DB_NODE + "/" + id + ".json", { method: "DELETE" });
+        refreshAdminData();
+        showToast("已刪除紀錄 Record deleted", "success");
+      } catch (err) {
+        showToast("刪除失敗：" + err.message, "error");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // --- EXPORT REPORTS (.xlsx / .csv / .json) ---
+    function getExportRows() {
+      return recordsList.map(function (r, i) {
+        return {
+          "No.": i + 1,
+          "Name (姓名)": r.name,
+          "Email (電郵)": r.email,
+          "Dept (部門)": r.dept,
+          "Team (組別)": r.team,
+          "Feedback (意見)": r.feedback,
+          "Check-in Time (簽到時間)": r.firstCheckInAt,
+          "Last Updated (最後更新)": r.updatedAt
+        };
+      });
+    }
+
+    function getDateStamp() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function exportExcel() {
+      if (!recordsList.length) {
+        showToast("暫時未有出席資料可以匯出！", "error");
+        return;
+      }
+      if (typeof XLSX === "undefined") {
+        showToast("Excel 模組載入中，自動為你匯出兼容 Excel 嘅 CSV 檔案", "info");
+        exportCSV();
+        return;
+      }
+      const rows = getExportRows();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 6 },
+        { wch: 20 },
+        { wch: 30 },
+        { wch: 16 },
+        { wch: 22 },
+        { wch: 48 },
+        { wch: 22 },
+        { wch: 22 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Libratorium_Attendance");
+      XLSX.writeFile(wb, "Libratorium_Training_" + getDateStamp() + ".xlsx");
+      showToast("📊 已下載 Excel (.xlsx) 報表！", "success");
+    }
+
+    function exportCSV() {
+      if (!recordsList.length) {
+        showToast("暫時未有出席資料可以匯出！", "error");
+        return;
+      }
+      const rows = getExportRows();
+      const headers = Object.keys(rows[0]);
+      const lines = [headers.join(",")];
+      rows.forEach(function (row) {
+        const vals = headers.map(function (h) {
+          return '"' + String(row[h] || "").replace(/"/g, '""') + '"';
+        });
+        lines.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".csv");
+      showToast("📄 已下載 CSV 報表！", "success");
+    }
+
+    function exportJSON() {
+      if (!recordsList.length) {
+        showToast("暫時未有出席資料可以匯出！", "error");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(recordsList, null, 2)], { type: "application/json;charset=utf-8;" });
+      downloadBlob(blob, "Libratorium_Training_" + getDateStamp() + ".json");
+      showToast("🗂️ 已下載 JSON 檔案！", "success");
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 7. 現場投射 QR Code 與 PWA 設定
+    // =========================================================================
+    function openQrModal() {
+      const container = document.getElementById("qrcodeContainer");
+      container.innerHTML = "";
+      const currentUrl = window.location.href.split("#")[0];
+      document.getElementById("qrUrlInput").value = currentUrl;
+
+      if (typeof QRCode !== "undefined") {
+        new QRCode(container, {
+          text: currentUrl,
+          width: 230,
+          height: 230,
+          colorDark: "#0f172a",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } else {
+        const fallbackImg = document.createElement("img");
+        fallbackImg.alt = "QR Code";
+        fallbackImg.width = 230;
+        fallbackImg.height = 230;
+        fallbackImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=230x230&data=" + encodeURIComponent(currentUrl);
+        fallbackImg.onerror = function () {
+          this.src = "https://placehold.co/230x230/f8fafc/9d2235?text=QR+Code";
+        };
+        container.appendChild(fallbackImg);
+      }
+
+      const modal = document.getElementById("qrModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById("qrModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyShareUrl() {
+      const urlInput = document.getElementById("qrUrlInput");
+      urlInput.select();
+      urlInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("✅ 已複製簽到網址 Copied URL!", "success");
+      } catch (err) {
+        showToast("請手動複製網址", "info");
+      }
+    }
+
+    function setupPWA() {
+      try {
+        const svgIcon =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+          '<rect width="512" height="512" rx="110" fill="#9d2235"/>' +
+          '<path d="M148 140h216v232H148z" fill="none" stroke="#fff" stroke-width="32" stroke-linejoin="round"/>' +
+          '<path d="M204 256l38 38 74-78" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>' +
+          "</svg>";
+        const iconDataUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+
+        const manifest = {
+          name: "CityUHK Run Run Shaw Library - Libratorium User Training",
+          short_name: "Libratorium",
+          start_url: window.location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#f8fafc",
+          theme_color: "#9d2235",
+          icons: [
+            { src: iconDataUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconDataUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(manifestBlob);
+        document.head.appendChild(link);
+
+        let deferredPrompt = null;
+        const installBtn = document.getElementById("installPwaBtn");
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.remove("hidden");
+        });
+        installBtn.addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          installBtn.classList.add("hidden");
+        });
+      } catch (err) {}
+    }
+  </script>
+</body>
+</html>
